@@ -13,9 +13,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
       home: const MyHomePage(title: 'PD2'),
     );
   }
@@ -37,15 +35,34 @@ class _MyHomePageState extends State<MyHomePage> {
       itemCount: Routes.routes.length,
       itemBuilder: (context, index) {
         return ListTile(
-          onTap: () => setState(() => _routeSelected = Routes.routes[index]),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => routeToScreen(Routes.routes[index]),
+            ),
+          ),
           title: Text(Routes.routes[index]),
         );
       },
     );
   }
 
+  void returnToHeistList() {
+    setState(() {
+      _routeSelected = null;
+    });
+  }
+
   Widget routeToScreen(String? route) {
-    return Text(route ?? "");
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          setState(() => _routeSelected = null);
+        }
+      },
+      child: Text(route ?? ""),
+    );
   }
 
   @override
@@ -56,8 +73,8 @@ class _MyHomePageState extends State<MyHomePage> {
         title: Text(widget.title),
       ),
       body: _routeSelected == null
-        ? buildNavigation()
-        : routeToScreen(_routeSelected),
+          ? buildNavigation()
+          : routeToScreen(_routeSelected),
     );
   }
 }
