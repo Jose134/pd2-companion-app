@@ -30,8 +30,23 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  String? _routeSelected;
 
-  
+  ListView buildNavigation() {
+    return ListView.builder(
+      itemCount: Routes.routes.length,
+      itemBuilder: (context, index) {
+        return ListTile(
+          onTap: () => setState(() => _routeSelected = Routes.routes[index]),
+          title: Text(Routes.routes[index]),
+        );
+      },
+    );
+  }
+
+  Widget routeToScreen(String? route) {
+    return Text(route ?? "");
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,14 +55,9 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: ListView.builder(
-        itemCount: Routes.routes.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(Routes.routes[index]),
-          );
-        },
-      ),
+      body: _routeSelected == null
+        ? buildNavigation()
+        : routeToScreen(_routeSelected),
     );
   }
 }
