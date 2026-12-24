@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pd2_companion_app/components/heist_list.dart';
+import 'package:pd2_companion_app/components/heists/big_oil.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.title});
@@ -29,7 +30,10 @@ class DesktopLayout extends StatefulWidget {
 class _DesktopLayoutState extends State<DesktopLayout> {
   String? _selectedHeist;
 
-  Widget heistToWidget(String? heist) => Text(heist ?? "");
+  Widget heistToWidget(String? heist) => switch (heist) {
+        "BIG OIL" => const BigOil(),
+        _ => const Center(child: Text("Select a heist")),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +73,13 @@ class _MobileLayoutState extends State<MobileLayout> {
   }
 
   Widget routeToScreen(String? route) {
-    return PopScope(canPop: true, child: Text(route ?? ""));
+    return PopScope(canPop: true, child: Scaffold(body: heistToWidget(route)));
   }
+
+  Widget heistToWidget(String? heist) => switch (heist) {
+        "BIG OIL" => const BigOil(),
+        _ => const Center(child: Text("Select a heist")),
+      };
 
   @override
   Widget build(BuildContext context) {
