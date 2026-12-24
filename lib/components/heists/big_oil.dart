@@ -69,6 +69,8 @@ class _BigOilState extends State<BigOil> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const Image(image: AssetImage('assets/images/firstFloorBigOilDay2.png')),
+          const Image(image: AssetImage('assets/images/groundFloorBigOilDay2.png')),
           SegmentedButton(
             showSelectedIcon: false,
             segments: const [
