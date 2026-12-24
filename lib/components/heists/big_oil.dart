@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:material_ui/material_ui.dart';
 
 class BigOil extends StatefulWidget {
@@ -72,6 +70,7 @@ class _BigOilState extends State<BigOil> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SegmentedButton(
+            showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: 0, label: Text("???")),
               ButtonSegment(value: 1, label: Text("NITROGEN")),
@@ -86,6 +85,7 @@ class _BigOilState extends State<BigOil> {
             },
           ),
           SegmentedButton(
+            showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: 0, label: Text("???")),
               ButtonSegment(value: 1, label: Text("H")),
@@ -100,6 +100,7 @@ class _BigOilState extends State<BigOil> {
             },
           ),
           SegmentedButton(
+            showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: 0, label: Text("???")),
               ButtonSegment(value: 1, label: Text("≥5783")),
