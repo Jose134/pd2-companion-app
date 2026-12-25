@@ -7,60 +7,48 @@ class BigOil extends StatefulWidget {
   State<BigOil> createState() => _BigOilState();
 }
 
+enum ElementOption { unknown, nitrogen, deterium, helium }
+
+enum HydrogenOption { unknown, oneHydrogen, twoHydrogen, threeHydrogen }
+
+enum PressureOption { unknown, higherOrEqual5783, lowerOrEqual5812 }
+
 class _BigOilState extends State<BigOil> {
-  int selectedPressure = 0;
-  int selectedH = 0;
-  int selectedElement = 0;
+  ElementOption selectedElement = ElementOption.unknown;
+  HydrogenOption selectedHydrogen = HydrogenOption.unknown;
+  PressureOption selectedPressure = PressureOption.unknown;
   String remainingEnginesString = "";
-  List<int> nitrogenEngines = [1, 4, 8, 11];
-  List<int> deteriumEngines = [2, 5, 9, 12];
-  List<int> heliumEngines = [3, 6, 7, 10];
-  List<int> pressureHighEngines = [2, 3, 4, 6, 10, 11, 12];
-  List<int> pressureLowEngines = [1, 3, 4, 5, 7, 8, 9, 10];
-  List<int> hEngines = [1, 2];
-  List<int> h2Engines = [3, 4, 5, 6];
-  List<int> h3Engines = [7, 8, 9, 10, 11, 12];
 
-  String getRemainingEngines(int element, int H, int pressure) {
-    //
-    List<int> engines = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-    List<int> filteredEngines = engines
-        .where((engine) {
-          if (element == 1) {
-            return nitrogenEngines.contains(engine);
-          }
-          if (element == 2) {
-            return deteriumEngines.contains(engine);
-          }
-          if (element == 3) {
-            return heliumEngines.contains(engine);
-          }
-          return true;
-        })
-        .where((engine) {
-          if (H == 1) {
-            return hEngines.contains(engine);
-          }
-          if (H == 2) {
-            return h2Engines.contains(engine);
-          }
-          if (H == 3) {
-            return h3Engines.contains(engine);
-          }
-          return true;
-        })
-        .where((engine) {
-          if (pressure == 1) {
-            return pressureHighEngines.contains(engine);
-          }
-          if (pressure == 2) {
-            return pressureLowEngines.contains(engine);
-          }
-          return true;
-        })
-        .toList();
+  static final List<int> allEngines = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  static final Map<ElementOption, List<int>> elementToEngines = {
+    ElementOption.unknown: allEngines,
+    ElementOption.nitrogen: [1, 4, 8, 11],
+    ElementOption.deterium: [2, 5, 9, 12],
+    ElementOption.helium: [3, 6, 7, 10],
+  };
 
-    return filteredEngines.toString();
+  static final Map<HydrogenOption, List<int>> hydrogenToEngines = {
+    HydrogenOption.unknown: allEngines,
+    HydrogenOption.oneHydrogen: [1, 2],
+    HydrogenOption.twoHydrogen: [3, 4, 5, 6],
+    HydrogenOption.threeHydrogen: [7, 8, 9, 10, 11, 12],
+  };
+
+  static final Map<PressureOption, List<int>> pressureToEngines = {
+    PressureOption.unknown: allEngines,
+    PressureOption.higherOrEqual5783: [2, 3, 4, 6, 10, 11, 12],
+    PressureOption.lowerOrEqual5812: [1, 3, 4, 5, 7, 8, 9, 10],
+  };
+
+  Set<int> get remainingEngines {
+    return allEngines
+        .where(
+          (engine) =>
+              elementToEngines[selectedElement]!.contains(engine) &&
+              hydrogenToEngines[selectedHydrogen]!.contains(engine) &&
+              pressureToEngines[selectedPressure]!.contains(engine),
+        )
+        .toSet();
   }
 
   @override
@@ -74,12 +62,18 @@ class _BigOilState extends State<BigOil> {
           SegmentedButton(
             showSelectedIcon: false,
             segments: const [
-              ButtonSegment(value: 0, label: Text("???")),
-              ButtonSegment(value: 1, label: Text("NITROGEN")),
-              ButtonSegment(value: 2, label: Text("DETERIUM")),
-              ButtonSegment(value: 3, label: Text("HELIUM")),
+              ButtonSegment(value: ElementOption.unknown, label: Text("???")),
+              ButtonSegment(
+                value: ElementOption.nitrogen,
+                label: Text("NITROGEN"),
+              ),
+              ButtonSegment(
+                value: ElementOption.deterium,
+                label: Text("DETERIUM"),
+              ),
+              ButtonSegment(value: ElementOption.helium, label: Text("HELIUM")),
             ],
-            selected: <int>{selectedElement},
+            selected: <ElementOption>{selectedElement},
             onSelectionChanged: (newSelection) {
               setState(() {
                 selectedElement = newSelection.first;
@@ -89,45 +83,122 @@ class _BigOilState extends State<BigOil> {
           SegmentedButton(
             showSelectedIcon: false,
             segments: const [
-              ButtonSegment(value: 0, label: Text("???")),
-              ButtonSegment(value: 1, label: Text("H")),
-              ButtonSegment(value: 2, label: Text("H2")),
-              ButtonSegment(value: 3, label: Text("H3")),
+              ButtonSegment(value: HydrogenOption.unknown, label: Text("???")),
+              ButtonSegment(
+                value: HydrogenOption.oneHydrogen,
+                label: Text("H"),
+              ),
+              ButtonSegment(
+                value: HydrogenOption.twoHydrogen,
+                label: Text("2 x H"),
+              ),
+              ButtonSegment(
+                value: HydrogenOption.threeHydrogen,
+                label: Text("3 x H"),
+              ),
             ],
-            selected: <int>{selectedH},
+            selected: <HydrogenOption>{selectedHydrogen},
             onSelectionChanged: (newSelection) {
               setState(() {
-                selectedH = newSelection.first;
+                selectedHydrogen = newSelection.first;
               });
             },
           ),
           SegmentedButton(
             showSelectedIcon: false,
             segments: const [
-              ButtonSegment(value: 0, label: Text("???")),
-              ButtonSegment(value: 1, label: Text("≥5783")),
-              ButtonSegment(value: 2, label: Text("≤5812")),
+              ButtonSegment(value: PressureOption.unknown, label: Text("???")),
+              ButtonSegment(
+                value: PressureOption.higherOrEqual5783,
+                label: Text("≥5783"),
+              ),
+              ButtonSegment(
+                value: PressureOption.lowerOrEqual5812,
+                label: Text("≤5812"),
+              ),
             ],
-            selected: <int>{selectedPressure},
+            selected: <PressureOption>{selectedPressure},
             onSelectionChanged: (newSelection) {
               setState(() {
                 selectedPressure = newSelection.first;
               });
             },
           ),
-          Text(
-            getRemainingEngines(selectedElement, selectedH, selectedPressure),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text("DOORS"),
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Column(
+                    children: [
+                      _DoorCell(label: "12", highlighted: remainingEngines.contains(12)),
+                      _DoorCell(label: "10", highlighted: remainingEngines.contains(10)),
+                      _DoorCell(label: "8", highlighted: remainingEngines.contains(8)),
+                    ],
+                  ),
+                  Column(
+                    children: [
+                      _DoorCell(label: "7", highlighted: remainingEngines.contains(7)),
+                      _DoorCell(label: "9", highlighted: remainingEngines.contains(9)),
+                      _DoorCell(label: "11", highlighted: remainingEngines.contains(11)),
+                    ],
+                  ),
+                  _DoorCell(label: "STAIRS", width: 72, height: 120),
+                  Column(
+                    children: [
+                      _DoorCell(label: "2", highlighted: remainingEngines.contains(2)),
+                      _DoorCell(label: "4", highlighted: remainingEngines.contains(4)),
+                      _DoorCell(label: "6", highlighted: remainingEngines.contains(6)),
+                    ],
+                  ),
+                  Column(
+                    children: [
+                      _DoorCell(label: "1", highlighted: remainingEngines.contains(1)),
+                      _DoorCell(label: "3", highlighted: remainingEngines.contains(3)),
+                      _DoorCell(label: "5", highlighted: remainingEngines.contains(5)),
+                    ],
+                  ),
+                ],
+                ),
+              ),
+            ],
           ),
           ElevatedButton(
             onPressed: () => setState(() {
-              selectedElement = 0;
-              selectedH = 0;
-              selectedPressure = 0;
+              selectedElement = ElementOption.unknown;
+              selectedHydrogen = HydrogenOption.unknown;
+              selectedPressure = PressureOption.unknown;
             }),
             child: Text("RESET"),
           ),
         ],
       ),
+
+    );
+  }
+}
+
+class _DoorCell extends StatelessWidget {
+  const _DoorCell({super.key, required this.label, this.width = 48, this.height = 40, this.highlighted = false});
+  final String label;
+  final double width;
+  final double height;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+      ),
+      child: Text(label, textAlign: TextAlign.center, style: highlighted ? TextStyle(color: Colors.lightGreen) : TextStyle()),
     );
   }
 }
